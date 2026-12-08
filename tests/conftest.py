@@ -1,3 +1,4 @@
+from collections import Counter
 from uuid import uuid4
 
 import pytest
@@ -25,7 +26,7 @@ def alerts(client, pump_id):
     response = client.get_alerts(pump_id)
     response.raise_for_status()
     result = [Alert.model_validate(item) for item in response.json()]
-    if sorted(alert.level for alert in result) != ['critical', 'warning']:
+    if Counter(alert.level for alert in result) != {'critical': 1, 'warning': 1}:
         raise RuntimeError(f'Не удалось создать два предупреждения: {response.text}')
     return result
 

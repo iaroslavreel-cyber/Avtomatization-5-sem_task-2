@@ -13,6 +13,7 @@ def test_new_pump(client, pump_id):
     state = PumpStatus.model_validate(response.json())
     assert 'current_glucose_value' in response.json(), 'Нет поля с измерением'
     assert state.current_glucose_value is None, 'У новой помпы уже есть измерение'
+    assert 'alerts_count' in state.model_fields_set, 'Нет счётчика предупреждений'
     assert state.alerts_count == 0, 'У новой помпы уже есть предупреждения'
     assert state.manual_action_required is False, 'Новая помпа требует сброса'
 

@@ -1,5 +1,6 @@
 import allure
 import pytest
+from pydantic import MISSING
 
 from api_tests.models import Alert
 
@@ -29,6 +30,7 @@ def test_alert_timezone(client, pump_id, alerts):
     assert response.status_code == 200, response.text
     assert response.json(), 'Нет предупреждения для проверки времени'
     alert = Alert.model_validate(response.json()[0])
+    assert alert.timestamp is not MISSING, 'В предупреждении отсутствует время'
     assert alert.timestamp.utcoffset() is not None, (
         f'Сервер вернул время без часового пояса: {alert.timestamp}'
     )
