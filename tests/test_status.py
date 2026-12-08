@@ -6,7 +6,7 @@ from api_tests.constants import (
     BELOW_CRITICAL_GLUCOSE,
     CRITICAL_GLUCOSE_THRESHOLD,
 )
-from api_tests.models import PumpStatus
+from api_tests.models import AlertLevel, BolusStatus, PumpStatus
 from api_tests.telemetry import make_telemetry
 
 
@@ -25,9 +25,9 @@ def test_new_pump(client, pump_id):
 
 @allure.title('Статус при глюкозе {glucose}')
 @pytest.mark.parametrize('glucose, level, bolus, manual_reset', [
-    (BELOW_CRITICAL_GLUCOSE, 'critical', 'blocked', True),
-    (CRITICAL_GLUCOSE_THRESHOLD, 'critical', 'blocked', True),
-    (ABOVE_CRITICAL_GLUCOSE, 'warning', 'suspended', False),
+    (BELOW_CRITICAL_GLUCOSE, AlertLevel.CRITICAL, BolusStatus.BLOCKED, True),
+    (CRITICAL_GLUCOSE_THRESHOLD, AlertLevel.CRITICAL, BolusStatus.BLOCKED, True),
+    (ABOVE_CRITICAL_GLUCOSE, AlertLevel.WARNING, BolusStatus.SUSPENDED, False),
 ])
 def test_glucose_boundary(client, pump_id, glucose, level, bolus, manual_reset):
     client.send_telemetry(pump_id, make_telemetry(glucose)).raise_for_status()

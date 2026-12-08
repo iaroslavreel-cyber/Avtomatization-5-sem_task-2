@@ -1,8 +1,10 @@
+from http import HTTPMethod
+
 import allure
 import pytest
 from pydantic import MISSING
 
-from api_tests.models import Alert
+from api_tests.models import Alert, AlertLevel
 
 
 @allure.title('У новой помпы нет предупреждений')
@@ -54,7 +56,7 @@ def test_delete_alert(client, pump_id, alerts):
 @pytest.mark.parametrize('data, field', [
     (None, ['body']),
     ({'level': 'unknown', 'timestamp': '2026-01-01T10:00:00Z'}, ['body', 'level']),
-    ({'level': 'warning', 'timestamp': 'not-a-date'}, ['body', 'timestamp']),
+    ({'level': AlertLevel.WARNING.value, 'timestamp': 'not-a-date'}, ['body', 'timestamp']),
 ])
 def test_delete_invalid_alert(client, pump_id, data, field):
     response = client.delete_alert(pump_id, data)
@@ -89,7 +91,7 @@ def test_post_all_alerts(client, pump_id, alerts):
     response = client.post_all_alerts(pump_id)
 
     assert response.status_code == 405, response.text
-    assert response.headers.get('Allow') == 'DELETE', 'Ожидался разрешённый метод DELETE'
+    assert response.headers.get('Allow') == HTTPMethod.DELETE, f'Ожидался метод {HTTPMethod.DELETE}'
     saved = client.get_alerts(pump_id)
     assert saved.status_code == 200, saved.text
     assert [Alert.model_validate(item) for item in saved.json()] == alerts, (

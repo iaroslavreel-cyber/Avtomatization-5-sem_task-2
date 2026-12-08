@@ -5,7 +5,7 @@ import pytest
 
 from api_tests.client import PumpsClient
 from api_tests.constants import BLOCKING_GLUCOSE, NORMAL_GLUCOSE, WARNING_GLUCOSE
-from api_tests.models import Alert, PumpStatus
+from api_tests.models import Alert, AlertLevel, BolusStatus, GlucoseLevel, PumpStatus
 from api_tests.telemetry import make_telemetry
 
 
@@ -26,7 +26,8 @@ def alerts(client, pump_id):
     response = client.get_alerts(pump_id)
     response.raise_for_status()
     result = [Alert.model_validate(item) for item in response.json()]
-    if Counter(alert.level for alert in result) != {'critical': 1, 'warning': 1}:
+    expected_levels = {AlertLevel.CRITICAL: 1, AlertLevel.WARNING: 1}
+    if Counter(alert.level for alert in result) != expected_levels:
         raise RuntimeError(f'Не удалось создать два предупреждения: {response.text}')
     return result
 
@@ -37,7 +38,7 @@ def blocked_pump(client, pump_id):
     response = client.get_status(pump_id)
     response.raise_for_status()
     state = PumpStatus.model_validate(response.json())
-    if state.bolus_status != 'blocked' or state.manual_action_required is not True:
+    if state.bolus_status != BolusStatus.BLOCKED or state.manual_action_required is not True:
         raise RuntimeError(f'Помпа не заблокировалась: {response.text}')
     return pump_id
 
@@ -48,6 +49,6 @@ def recovered_pump(client, blocked_pump):
     response = client.get_status(blocked_pump)
     response.raise_for_status()
     state = PumpStatus.model_validate(response.json())
-    if state.glucose_level != 'normal' or state.manual_action_required is not True:
+    if state.glucose_level != GlucoseLevel.NORMAL or state.manual_action_required is not True:
         raise RuntimeError(f'Помпа не готова к сбросу: {response.text}')
     return blocked_pump

@@ -1,10 +1,34 @@
 from datetime import datetime
-from typing import Literal
+from enum import StrEnum
 
 from pydantic import BaseModel, MISSING
 
 
-AlertLevel = Literal['off', 'notification', 'warning', 'critical']
+class AlertLevel(StrEnum):
+    OFF = 'off'
+    NOTIFICATION = 'notification'
+    WARNING = 'warning'
+    CRITICAL = 'critical'
+
+
+class GlucoseLevel(StrEnum):
+    NORMAL = 'normal'
+    LOW = 'low'
+    HIGH = 'high'
+
+
+class BolusStatus(StrEnum):
+    PUMP_OFF = 'pump_off'
+    LIMIT_CHECK = 'limit_check'
+    ALLOWED = 'allowed'
+    WITH_WARNING = 'with_warning'
+    SUSPENDED = 'suspended'
+    BLOCKED = 'blocked'
+
+
+class ResetStatus(StrEnum):
+    OK = 'OK'
+    FAILED = 'FAILED'
 
 
 class Telemetry(BaseModel):
@@ -17,11 +41,9 @@ class PumpStatus(BaseModel):
     # OpenAPI разрешает пропуск этих ключей и отличает его от null.
     is_on: bool | None | MISSING = MISSING
     current_glucose_value: float | None | MISSING = MISSING
-    glucose_level: Literal['normal', 'low', 'high'] | None | MISSING = MISSING
+    glucose_level: GlucoseLevel | None | MISSING = MISSING
     alert_level: AlertLevel | None | MISSING = MISSING
-    bolus_status: Literal[
-        'pump_off', 'limit_check', 'allowed', 'with_warning', 'suspended', 'blocked'
-    ] | None | MISSING = MISSING
+    bolus_status: BolusStatus | None | MISSING = MISSING
     basal_speed_pc: int | None | MISSING = MISSING
     manual_action_required: bool | None | MISSING = MISSING
     message: str | None | MISSING = MISSING
