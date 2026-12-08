@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 
 from api_tests.client import PumpsClient
+from api_tests.constants import BLOCKING_GLUCOSE, NORMAL_GLUCOSE, WARNING_GLUCOSE
 from api_tests.models import Alert, PumpStatus
 from api_tests.telemetry import make_telemetry
 
@@ -20,8 +21,7 @@ def pump_id():
 
 @pytest.fixture
 def alerts(client, pump_id):
-    # 3.0 даёт предупреждение, 2.0 — критическую тревогу и блокировку.
-    for glucose in [3.0, 2.0]:
+    for glucose in (WARNING_GLUCOSE, BLOCKING_GLUCOSE):
         client.send_telemetry(pump_id, make_telemetry(glucose)).raise_for_status()
     response = client.get_alerts(pump_id)
     response.raise_for_status()
@@ -33,7 +33,7 @@ def alerts(client, pump_id):
 
 @pytest.fixture
 def blocked_pump(client, pump_id):
-    client.send_telemetry(pump_id, make_telemetry(2.0)).raise_for_status()
+    client.send_telemetry(pump_id, make_telemetry(BLOCKING_GLUCOSE)).raise_for_status()
     response = client.get_status(pump_id)
     response.raise_for_status()
     state = PumpStatus.model_validate(response.json())
@@ -44,8 +44,7 @@ def blocked_pump(client, pump_id):
 
 @pytest.fixture
 def recovered_pump(client, blocked_pump):
-    # 6.0 — нормальное измерение. После блокировки ещё нужен ручной сброс.
-    client.send_telemetry(blocked_pump, make_telemetry(6.0)).raise_for_status()
+    client.send_telemetry(blocked_pump, make_telemetry(NORMAL_GLUCOSE)).raise_for_status()
     response = client.get_status(blocked_pump)
     response.raise_for_status()
     state = PumpStatus.model_validate(response.json())
