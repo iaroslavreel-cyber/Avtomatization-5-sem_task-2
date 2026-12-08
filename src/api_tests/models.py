@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, MISSING
+from pydantic import BaseModel, MISSING, TypeAdapter
 
 
 class AlertLevel(StrEnum):
@@ -57,6 +57,9 @@ class Alert(BaseModel):
     level_str: str = ''
     message: str = ''
     action_message: str = ''
+
+
+ALERTS_ADAPTER = TypeAdapter(list[Alert])
 
 
 class ResetResult(BaseModel):
